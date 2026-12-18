@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>性格栏拼装器 v5</title>
+<style>
+  :root{color-scheme:light;--bg:#f5f2ec;--card:#fffdf8;--ink:#2b2622;--sub:#7a7168;--line:#e3dcd0;--accent:#8b5e3c;--accent-ink:#fff;--accent2:#f0e7da;--warn:#b4553a;--ok:#4f7a5a;--btn:#fff;--input:#fff;--opt-ink:#4a423b;--panel:#faf7f1;--zero:#d8d0c4;--zero-ink:#8a8178;--chip-ink:#6b4a30;--chip-line:#e6d8c6;--open-border:#d3c3ad;--out:#faf7f1;--modal-bg:rgba(30,26,22,.42);--toast-bg:#2b2622;--toast-ink:#fff;--shadow:rgba(0,0,0,.05)}
+  html[data-theme="dark"]{color-scheme:dark;--bg:#12110f;--card:#1b1916;--ink:#e8e1d6;--sub:#a69c8e;--line:#34302a;--accent:#c19062;--accent-ink:#1b1916;--accent2:#3a2f24;--warn:#e08a6c;--ok:#8fb59a;--btn:#26221d;--input:#201d19;--opt-ink:#ddd4c7;--panel:#201d19;--zero:#3a342c;--zero-ink:#8a8178;--chip-ink:#e2c7a8;--chip-line:#4a3a2a;--open-border:#5a4b38;--out:#171512;--modal-bg:rgba(0,0,0,.62);--toast-bg:#e8e1d6;--toast-ink:#1b1916;--shadow:rgba(0,0,0,.35)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);padding:0 0 58vh;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+  header{padding:10px 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+  h1{margin:0 0 2px;font-size:16px;letter-spacing:.5px;display:flex;align-items:baseline;gap:6px}
+  h1 small{font-size:11px;color:var(--sub);font-weight:400}
+  .hint{font-size:11.5px;color:var(--sub);margin-bottom:8px}
+  .topbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  button{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--btn);color:var(--ink)}
+  button:active{transform:scale(.97)}
+  button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--input);padding:8px 10px;font-size:14px;color:var(--ink);font-family:inherit}
+  input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent2);border-color:var(--accent)}
+  .field{margin-bottom:6px}
+  .field label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:3px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  main{padding:8px 8px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:11px;margin-bottom:6px;overflow:hidden;scroll-margin-top:8px}
+  body.modal-open{overflow:hidden}
+  details[open]{border-color:var(--open-border)}
+  summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary .nm{flex:1}
+  .cnt{font-size:11px;font-weight:400;color:var(--accent-ink);background:var(--accent);border-radius:20px;padding:1px 7px;min-width:20px;text-align:center}
+  .cnt.zero{background:var(--zero);color:var(--zero-ink)}
+  .sec-tools{display:flex;gap:6px;padding:0 10px 8px;align-items:center;flex-wrap:wrap}
+  .sec-tools input{flex:1;min-width:110px;font-size:13px;padding:6px 9px}
+  .opts{padding:0 8px 10px;display:flex;flex-wrap:wrap;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .opt{border:1px solid var(--line);background:var(--btn);border-radius:8px;padding:7px 10px;font-size:13.5px;color:var(--opt-ink);cursor:pointer;text-align:left;line-height:1.35}
+  .opt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .opt .badge{display:inline-block;font-size:10px;opacity:.65;margin-left:4px;border:1px solid currentColor;border-radius:4px;padding:0 3px;vertical-align:1px}
+  .opt.on .badge{opacity:.85}
+  .empty{padding:14px 12px;color:var(--sub);font-size:13px}
+  .sec .hint{margin:0 12px 8px}
+  .axis-panel,.contrast-panel{padding:8px 10px 10px}
+  .contrast-panel{max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .axis-panel{max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .axis-row{display:flex;align-items:center;gap:6px;padding:4px 0;flex-wrap:wrap}
+  .axis-row .an{flex:0 0 92px;font-size:12.5px;color:var(--sub)}
+  .axis-row button{flex:1;font-size:12.5px;padding:5px 6px;text-align:center;min-width:70px}
+  .axis-row .ad{font-size:11px;color:var(--sub);flex:1 1 100%;padding-left:98px;min-height:0}
+  .ov-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .ov-form label{font-size:11px;color:var(--sub);display:block;margin-bottom:2px}
+  .ov-form select,.ov-form input{font-size:12.5px;padding:5px 7px}
+  .ov-form .full{grid-column:1 / -1}
+  .ov-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+  .ov-row{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px}
+  .ov-row .txt{flex:1}
+  .ov-row button{flex:none;padding:2px 7px;font-size:12px}
+  .cnote{font-size:11.5px;color:var(--sub);margin-top:6px}
+  .board-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 8px}
+  .tab{font-size:12px;padding:5px 8px;border-radius:20px;border:1px solid var(--line);background:var(--btn)}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .board-desc{font-size:11.5px;color:var(--sub);padding:0 12px 6px}
+  .board-list{padding:0 10px 10px;display:flex;flex-wrap:wrap;gap:6px;max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .custom-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 8px}
+  .custom-form label{font-size:11px;color:var(--sub);display:block;margin-bottom:2px}
+  .custom-form select,.custom-form input{font-size:12.5px;padding:5px 7px}
+  .custom-form .full{grid-column:1 / -1}
+  .custom-list{padding:0 10px 10px;display:flex;flex-direction:column;gap:5px;max-height:28vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .custom-row{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px}
+  .custom-row .txt{flex:1}
+  .custom-row button{flex:none;padding:2px 7px;font-size:12px}
+  footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));max-height:52vh;display:flex;flex-direction:column;gap:5px;box-shadow:0 -4px 12px var(--shadow)}
+  .warn{font-size:11px;color:var(--warn);min-height:0;line-height:1.35}
+  .warn.info{color:var(--sub)}
+  .chips{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;flex:none;min-height:0;max-height:34px}
+  .chip{flex:none;font-size:11.5px;padding:3px 8px;border-radius:20px;background:var(--accent2);color:var(--chip-ink);border:1px solid var(--chip-line);white-space:nowrap;cursor:pointer}
+  .chip b{font-weight:400;opacity:.6;margin-left:3px}
+  .bar{display:flex;gap:6px;flex:none}
+  .bar button{flex:1;padding:8px 6px}
+  .bar #more{flex:0 0 42px}
+  .stat{font-size:11.5px;color:var(--sub);flex:none;display:flex;justify-content:space-between;gap:8px}
+  .stat .warn{color:var(--warn);font-weight:600}
+  #out{flex:1 1 auto;min-height:64px;max-height:24vh;resize:none;display:none;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.5;background:var(--out)}
+  #out.show{display:block}
+  .modal{position:fixed;inset:0;background:var(--modal-bg);display:none;z-index:50;align-items:center;justify-content:center;padding:14px}
+  .modal.show{display:flex}
+  .mbox{background:var(--card);border-radius:13px;width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+  .mhead{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+  .mhead span.x{cursor:pointer;padding:0 4px;color:var(--sub);font-size:17px}
+  .mbody{padding:11px 13px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+  .mbody textarea{min-height:120px;resize:vertical;font-size:13px}
+  .mact{display:flex;gap:7px;padding:0 13px 12px}
+  .mact button{flex:1}
+  .preset-list{display:flex;flex-direction:column;gap:6px}
+  .preset-list button{text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+  .preset-list button b{font-size:13.5px}
+  .preset-list button i{font-style:normal;font-size:11.5px;color:var(--sub)}
+  #toast{position:fixed;left:50%;bottom:calc(52vh + 14px);transform:translateX(-50%) translateY(8px);background:var(--toast-bg);color:var(--toast-ink);font-size:13px;padding:8px 14px;border-radius:20px;opacity:0;pointer-events:none;transition:.18s;z-index:99;max-width:80vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .morelist{display:flex;flex-direction:column;gap:8px}
+  .morelist button{text-align:left;padding:10px 12px}
+  option{background:var(--input);color:var(--ink)}
+  ::placeholder{color:var(--sub);opacity:.8}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>性格栏拼装器 <small id="ver"></small></h1>
+  <div class="hint">性格词（无例子）→ 口癖 → 事情 → 性癖 → 剧情钩子。具体项写清角色/用户，AI 版输出会映射成你/对方。</div>
+  <div class="topbar">
+    <button id="matureBtn" class="on">18+：开</button>
+    <button id="darkBtn" class="on">黑暗：开</button>
+    <button id="themeBtn" title="夜间模式">开灯</button>
+    <button id="onlyBtn">只看已选</button>
+    <button id="modeBtn" class="on">AI 版</button>
+    <button id="presetBtn">原型</button>
+  </div>
+  <div class="field"><label for="name">角色本名</label><input type="text" id="name" placeholder="例：白晏"></div>
+  <div class="field"><label for="core">核心一句（强烈建议填）</label><input type="text" id="core" placeholder="例：对外是惹事精，在他面前是只敢装凶的纸老虎"></div>
+  <div class="two">
+    <div class="field"><label for="gender">角色性别</label><select id="gender">
+      <option value="">不限</option><option value="f">女</option><option value="m">男</option><option value="n">中性</option>
+    </select></div>
+    <div class="field"><label for="setting">世界观</label><select id="setting">
+      <option value="all">全部</option><option value="universal">通用</option><option value="modern">现代</option><option value="ancient">古代</option><option value="xianxia">仙侠</option><option value="western">西幻</option><option value="scifi">科幻</option>
+    </select></div>
+  </div>
+</header>
+
+<main id="blocks"></main>
+
+<footer>
+  <div id="warn" class="warn"></div>
+  <div id="chips" class="chips"></div>
+  <div class="bar">
+    <button id="copy" class="primary">复制</button>
+    <button id="toggle">预览</button>
+    <button id="clear">清空</button>
+    <button id="more">⋯</button>
+  </div>
+  <div class="stat"><span id="statL">尚未选择</span><span id="statR"></span></div>
+  <textarea id="out" readonly placeholder="选了就会出现在这里"></textarea>
+</footer>
+
+<div id="preset" class="modal"><div class="mbox"><div class="mhead"><span>原型</span><span class="x" id="presetClose">✕</span></div><div class="mbody"><input type="text" id="presetSearch" placeholder="搜原型名称或描述…"><div id="presetList" class="preset-list"></div><div id="presetEmpty" class="empty" style="display:none">没有匹配的原型</div></div></div></div>
+<div id="morebox" class="modal"><div class="mbox"><div class="mhead"><span>更多</span><span class="x" id="moreClose">✕</span></div><div class="mbody"><div class="morelist" id="moreList"></div></div></div></div>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
