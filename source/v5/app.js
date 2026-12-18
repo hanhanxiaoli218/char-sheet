@@ -968,10 +968,9 @@
     DIM.forEach(function (d) { S.picked[d] = []; });
     var ok = 0, bad = 0;
     String(raw).split(/[\s,，、;；\n]+/).filter(Boolean).forEach(function (t) {
-      var m = t.match(/^[a-z]+-[a-z0-9\-]+/i);
-      if (!m || !map[m[0]]) { bad++; return; }
-      var d = map[m[0]];
-      if (S.picked[d].indexOf(m[0]) < 0) S.picked[d].push(m[0]);
+      var d = map[t];
+      if (!d) { bad++; return; }
+      if (S.picked[d].indexOf(t) < 0) S.picked[d].push(t);
       ok++;
     });
     return { ok: ok, bad: bad };

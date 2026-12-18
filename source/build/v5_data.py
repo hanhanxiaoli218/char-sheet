@@ -851,6 +851,7 @@ for d in fact_dims:
         data[d].append(it); textmap[(d, t)] = it
 
 for d in ['亲密角色', '性癖', '性癖节奏', '事后', '边界']:
+    kprefix = {'亲密角色': '亲密', '性癖': '性癖', '性癖节奏': '节奏', '事后': '事后', '边界': '边界'}[d]
     for i, t in enumerate(KINKS[d]):
         if d == '亲密角色':
             kind, actor, mature, ctx = 'role', 'char', 'kink', 'intimacy'
@@ -865,7 +866,7 @@ for d in ['亲密角色', '性癖', '性癖节奏', '事后', '边界']:
         else:
             kind, actor, mature, ctx = 'limit', 'both', 'none', 'intimacy'
         it = {
-            'id': 'k-%s-%03d' % (d[:2], i + 1), 'text': t, 'kind': kind, 'actor': actor,
+            'id': 'k-%s-%03d' % (kprefix, i + 1), 'text': t, 'kind': kind, 'actor': actor,
             'context': ctx, 'matureLevel': mature, 'setting': ['universal'], 'g': 'n',
             'canonical': 'kink:' + d + ':' + t, 'tags': [d],
         }
@@ -1430,9 +1431,16 @@ print('traits:', len(data['性格词']), 'desires:', len(data['欲望词']), 'ti
       'facts:', sum(len(data[d]) for d in fact_dims), 'kinks:', sum(len(data[d]) for d in ['亲密角色','性癖','性癖节奏','事后','边界']),
       'plot:', len(data['剧情钩子']))
 
+id_seen = {}
+for d, rows in data.items():
+    for it in rows:
+        if it['id'] in id_seen:
+            raise SystemExit('duplicate item id: %s (%s vs %s)' % (it['id'], id_seen[it['id']], d))
+        id_seen[it['id']] = d
+
 meta = {
-    'version': '5.2.0', 'date': '2026-12-19',
-    'note': 'v5.2 最终版：去重、补文艺/肉文/节奏、手风琴与独立滚动；纯简体。',
+    'version': '5.2.1', 'date': '2026-12-19',
+    'note': 'v5.2.1：修复中文 ID 解析与性癖节奏 ID 冲突；语义去重、节奏 37、纯简体。',
 }
 groups = [
     {'id': 'trait', 'name': '性格词', 'dims': ['性格词', '欲望词']},

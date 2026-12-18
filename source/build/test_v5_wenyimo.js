@@ -34,6 +34,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok('原型 30 个', w.SHEET_PRESETS.length >= 30, w.SHEET_PRESETS.length);
   ok('原型含新增类型', ['外冷内热','白切黑','病娇','社恐','恋爱脑','冷血掌权者'].every(n => w.SHEET_PRESETS.some(p => p.name === n)), w.SHEET_PRESETS.map(p => p.name).join(' | '));
   const total = Object.values(w.SHEET_DATA).reduce((a, b) => a + b.length, 0);
+  const allIds = Object.values(w.SHEET_DATA).flat().map(it => it.id);
+  ok('所有 ID 唯一（含中文 ID）', new Set(allIds).size === allIds.length, new Set(allIds).size + '/' + allIds.length);
+  ok('性癖节奏使用 k-节奏 前缀', allIds.some(id => id.startsWith('k-节奏-')) && allIds.some(id => id.startsWith('k-性癖-')), allIds.filter(id => id.startsWith('k-节奏-')).slice(0, 3).join(','));
   ok('新库总条目约 1300', total >= 1250 && total <= 1450, total);
   ok('抽象性格词 430+', w.SHEET_DATA['性格词'].length >= 430, w.SHEET_DATA['性格词'].length);
   ok('抽象欲望词 40+', w.SHEET_DATA['欲望词'].length >= 40, w.SHEET_DATA['欲望词'].length);
@@ -179,7 +182,27 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     } catch (e) { presetErr += (b.textContent || '').slice(0, 12) + ':err;'; }
   }
   ok('所有原型都能加载出内容', presetOk === allPresetBtns.length && allPresetBtns.length >= 28, presetOk + '/' + allPresetBtns.length + ' ' + presetErr);
-  console.log('\n--- 表里反差自检 ---\n' + log.slice(-10).join('\n'));
+
+  // 用户提供的原始卡片码：中文 ID + k-节奏
+  const cardCode = `名：庞付权
+句：东南亚，二十六岁。明面上是富商，名字在暗处比钱好用。女人来得勤、换得快，从不留人过夜，也不谈情分。你父亲的债，把你抵到了他面前。
+型：腹黑／心机型
+轴：temp=cold;active=active;dom=dom;mind=rational;restraint=restraint;talk=quiet;soph=experienced;sane=sane;direct=direct;control=control;trust=suspicious;altruism=self
+反：restraint:restraint>indulge@only_in_intimacy
+id：d-009,d-013,d-032,p-010,t-001,t-025,t-083,t-135,t-348,t-362,t-258,t-140,v-074,v-022,v-096,v-080,a-006,a-014,a-035,f-对外-006,f-对外-009,f-对外-011,f-对外-010,f-对用-020,f-对敌-001,f-对敌-005,f-对敌-009,f-对敌-011,f-冲突-001,f-冲突-009,f-冲突-012,f-被拒-008,f-被拒-003,f-情绪-001,f-情绪-005,f-恐惧-009,f-失控-006,f-失控-003,f-肢体-001,f-肢体-007,f-肢体-012,f-独处-005,f-独处-007,f-金钱-004,f-生活-008,f-生活-009,k-亲密-001,k-亲密-008,k-亲密-010,k-亲密-004,k-性癖-047,k-性癖-045,k-性癖-007,k-性癖-011,k-性癖-015,k-性癖-143,k-性癖-061,k-节奏-018,k-节奏-005,k-节奏-024,k-事后-007,k-事后-005,k-边界-001,k-边界-004`;
+  $('#more').click(); await wait(80);
+  const pasteBtn = $$('#moreList button').find(b => b.textContent.includes('贴上卡片码'));
+  ok('卡片码粘贴入口存在', !!pasteBtn);
+  w.prompt = () => cardCode;
+  if (pasteBtn) pasteBtn.click();
+  await wait(350);
+  ok('卡片码 64 条全部载入', $$('#chips .chip').length === 64 && $('#statL').textContent.includes('64'), $('#statL').textContent + ' / chips=' + $$('#chips .chip').length);
+  ok('卡片码名字/核心/12 轴/1 反差', $('#name').value === '庞付权' && $('#core').value.includes('东南亚，二十六岁') && $('#statL').textContent.includes('12 轴') && $('#statL').textContent.includes('1 反差'), $('#statL').textContent);
+  const out3 = $('#out').value;
+  ok('卡片码中文 ID 的行为/性癖/节奏正确',
+    ['喜欢拍打对方', '喜欢掐对方', '喜欢留痕在隐蔽处', '喜欢命令对方', '喜欢语言羞辱对方', '喜欢内射对方', '喜欢惩罚对方', '喜欢不给喘息', '喜欢连续多次', '喜欢抢节奏', '不接受公开', '不接受第三人'].every(x => out3.includes(x)),
+    out3.split('\n').filter(l => /偏好|节奏|边界/.test(l)).join(' || '));
+  console.log('\n--- 卡片码与表里反差自检 ---\n' + log.slice(-15).join('\n'));
   console.log('\n总计 ' + log.filter(x => x.startsWith('PASS')).length + '/' + log.length + ' 通过');
   if (process.exitCode) {
     console.log('\n--- 表里反差输出 ---\n' + out2);
